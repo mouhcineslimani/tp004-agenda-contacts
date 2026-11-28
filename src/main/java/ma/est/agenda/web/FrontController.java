@@ -1,6 +1,8 @@
 package ma.est.agenda.web;
 
 import java.io.IOException;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
 import java.util.Map;
 
@@ -19,6 +21,7 @@ import ma.est.agenda.web.action.Action;
 public class FrontController extends HttpServlet {
 
     private Map<String, Action> actions;
+    private Authentification auth;
 
     /** Les actions sont créées par le listener Demarrage et lues ici dans le ServletContext. */
     @Override
@@ -27,6 +30,10 @@ public class FrontController extends HttpServlet {
         actions = (Map<String, Action>) getServletContext().getAttribute("actions");
         if (actions == null) {
             throw new ServletException("actions absentes du ServletContext");
+        }
+        auth = (Authentification) getServletContext().getAttribute("authentification");
+        if (auth == null) {
+            throw new ServletException("authentification absente du ServletContext");
         }
     }
 
@@ -43,6 +50,25 @@ public class FrontController extends HttpServlet {
         }
         String resultat;
         try {
+            // Contrôle d'accès : tout est protégé sauf les actions publiques (connexion, inscription...)
+            String utilisateur = auth.courant(req);
+            if (utilisateur == null && !action.publique()) {
+                String accept = req.getHeader("Accept");
+                if (accept != null && accept.contains("application/json")) {
+                    // Appel JavaScript : un code 401 plutôt qu'une redirection vers la page de connexion
+                    resp.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Non connecté");
+                    return;
+                }
+                String retour = "";
+                if (req.getMethod().equals("GET")) {
+                    String query = req.getQueryString() == null ? "" : "?" + req.getQueryString();
+                    retour = "?retour=" + URLEncoder.encode("/contacts" + (req.getPathInfo() == null ? "" : req.getPathInfo()) + query,
+                            StandardCharsets.UTF_8);
+                }
+                resp.sendRedirect(req.getContextPath() + "/contacts/connexion" + retour);
+                return;
+            }
+            req.setAttribute("utilisateur", utilisateur); // affiché dans le menu des pages
             resultat = action.executer(req, resp);
         } catch (ErreurHttp e) {
             resp.sendError(e.getCode(), e.getMessage());

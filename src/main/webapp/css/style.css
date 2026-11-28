@@ -110,7 +110,8 @@ main {
 .recherche input { flex: 1; min-width: 200px; }
 
 /* ---------- Champs ---------- */
-input[type="text"] {
+input[type="text"],
+input[type="password"] {
   width: 100%;
   padding: .6rem .8rem;
   font: inherit;
@@ -120,7 +121,8 @@ input[type="text"] {
   border-radius: 8px;
   transition: border-color .15s, box-shadow .15s;
 }
-input[type="text"]:focus {
+input[type="text"]:focus,
+input[type="password"]:focus {
   outline: none;
   border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--accent-clair);
@@ -234,3 +236,18 @@ img.avatar { object-fit: cover; background: var(--accent-clair); }
 label.case { display: flex; align-items: center; gap: .4rem; font-weight: 400; margin: .5rem 0 0; }
 input[type="file"] { font: inherit; font-size: .9rem; max-width: 100%; }
 .erreur.cache { display: none; }
+
+/* ---------- Authentification ---------- */
+main.auth { max-width: 440px; }
+.menu form { margin: 0; }
+.utilisateur { font-weight: 700; color: var(--texte); padding-left: .4rem; border-left: 1px solid var(--bordure); }
+@media (max-width: 600px) { .utilisateur { display: none; } }
+
+/* ---------- Exemple client ---------- */
+.liste-client { list-style: none; padding: 0; margin: 0 0 1rem; }
+.liste-client li { display: flex; align-items: center; gap: .75rem; padding: .6rem .25rem; border-bottom: 1px solid var(--bordure); }
+.liste-client a { font-weight: 600; color: var(--texte); }
+.liste-client small { color: var(--discret); margin-left: auto; }
+code { background: var(--accent-clair); padding: .1rem .35rem; border-radius: 4px; font-size: .88em; }
+pre.json { background: var(--accent-clair); padding: 1rem; border-radius: 8px; overflow: auto; max-height: 260px; font-size: .82rem; }
+details summary { cursor: pointer; color: var(--accent); font-weight: 600; margin-top: .5rem; }

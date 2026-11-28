@@ -26,4 +26,12 @@ final class Requetes {
     static void flash(HttpServletRequest req, String message) {
         req.getSession().setAttribute("flash", message);
     }
+
+    /** Chemin de retour après connexion : uniquement une page de /contacts (jamais un autre site). */
+    static String retour(String valeur) {
+        if (valeur != null && valeur.matches("/contacts(/[A-Za-z0-9_.\\-/]*)?(\\?[A-Za-z0-9_.\\-=&%+]*)?")) {
+            return valeur;
+        }
+        return "/contacts";
+    }
 }

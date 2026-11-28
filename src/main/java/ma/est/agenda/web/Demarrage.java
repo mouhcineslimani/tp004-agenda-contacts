@@ -1,6 +1,7 @@
 package ma.est.agenda.web;
 
 import java.nio.file.Path;
+import java.security.SecureRandom;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -9,6 +10,10 @@ import jakarta.servlet.ServletContextEvent;
 import jakarta.servlet.ServletContextListener;
 import jakarta.servlet.annotation.WebListener;
 import ma.est.agenda.dao.ContactDao;
+import ma.est.agenda.dao.UtilisateurDao;
+import ma.est.agenda.dao.impl.UtilisateurDaoImpl;
+import ma.est.agenda.service.UtilisateurService;
+import ma.est.agenda.service.impl.UtilisateurServiceImpl;
 import ma.est.agenda.dao.bridge.FournisseurConnexion;
 import ma.est.agenda.dao.bridge.PostgresConnexion;
 import ma.est.agenda.dao.impl.ContactDaoImpl;
@@ -22,6 +27,13 @@ import ma.est.agenda.web.action.ListerAction;
 import ma.est.agenda.web.action.ModifierAction;
 import ma.est.agenda.web.action.ParVilleAction;
 import ma.est.agenda.web.action.RechercherAction;
+import ma.est.agenda.web.action.ApiContactsAction;
+import ma.est.agenda.web.action.ClientAction;
+import ma.est.agenda.web.action.ConnexionAction;
+import ma.est.agenda.web.action.DeconnexionAction;
+import ma.est.agenda.web.action.FormulaireConnexionAction;
+import ma.est.agenda.web.action.FormulaireInscriptionAction;
+import ma.est.agenda.web.action.InscriptionAction;
 import ma.est.agenda.web.action.PhotoAction;
 import ma.est.agenda.web.action.SupprimerAction;
 import ma.est.agenda.web.action.VillesAction;
@@ -47,11 +59,29 @@ public class Demarrage implements ServletContextListener {
         ContactDao dao = new ContactDaoImpl(connexions);
         ContactService service = new ContactServiceImpl(dao);
 
+        UtilisateurDao utilisateurDao = new UtilisateurDaoImpl(connexions);
+        UtilisateurService utilisateurs = new UtilisateurServiceImpl(utilisateurDao);
+
+        // Clé secrète qui signe le cookie "souvenir". Variable d'environnement AGENDA_SECRET (conseillé) ;
+        // sinon clé aléatoire : les cookies "souvenir" ne survivent alors pas à un redémarrage de Tomcat.
+        String secretConfig = System.getenv("AGENDA_SECRET");
+        byte[] secret = secretConfig != null && secretConfig.length() >= 16
+                ? secretConfig.getBytes(java.nio.charset.StandardCharsets.UTF_8)
+                : new SecureRandom().generateSeed(32);
+        Authentification auth = new Authentification(utilisateurs, secret);
+
         // Photos sur disque : ~/agenda-photos (hors de l'application, elles survivent au redéploiement)
         StockagePhotos photos = new StockagePhotos(Path.of(System.getProperty("user.home"), "agenda-photos"));
 
         // Clé = "MÉTHODE /chemin" (lue par le FrontController)
         Map<String, Action> actions = new HashMap<>();
+        actions.put("GET /connexion", new FormulaireConnexionAction(auth));
+        actions.put("POST /connexion", new ConnexionAction(utilisateurs, auth));
+        actions.put("POST /deconnexion", new DeconnexionAction(auth));
+        actions.put("GET /inscription", new FormulaireInscriptionAction());
+        actions.put("POST /inscription", new InscriptionAction(utilisateurs, auth));
+        actions.put("GET /api", new ApiContactsAction(service));
+        actions.put("GET /client", new ClientAction());
         actions.put("GET /", new ListerAction(service));
         actions.put("GET /detail", new DetailAction(service));
         actions.put("GET /rechercher", new RechercherAction(service));
@@ -68,5 +98,6 @@ public class Demarrage implements ServletContextListener {
 
         ServletContext ctx = sce.getServletContext();
         ctx.setAttribute("actions", actions);
+        ctx.setAttribute("authentification", auth);
     }
 }

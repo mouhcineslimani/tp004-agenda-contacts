@@ -20,4 +20,9 @@ public interface Action {
 
     String executer(HttpServletRequest req, HttpServletResponse resp)
             throws SQLException, ErreurHttp, IOException;
+
+    /** Vrai si l'action est accessible sans être connecté (connexion, inscription). */
+    default boolean publique() {
+        return false;
+    }
 }

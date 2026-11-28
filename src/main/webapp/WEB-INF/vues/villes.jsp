@@ -11,12 +11,7 @@
   <header class="barre">
     <div class="contenu">
       <a class="logo" href="${pageContext.request.contextPath}/contacts">Agenda<span>.</span></a>
-      <nav class="menu">
-        <a href="${pageContext.request.contextPath}/contacts">Contacts</a>
-        <a href="${pageContext.request.contextPath}/contacts/villes">Villes</a>
-        <a href="${pageContext.request.contextPath}/contacts/exporter">Exporter CSV</a>
-        <a class="btn petit" href="${pageContext.request.contextPath}/contacts/nouveau">+ Nouveau contact</a>
-      </nav>
+      <%@ include file="menu.jspf" %>
     </div>
   </header>
   <main>

@@ -1,0 +1,11 @@
+<nav class="menu">
+        <a href="${pageContext.request.contextPath}/contacts">Contacts</a>
+        <a href="${pageContext.request.contextPath}/contacts/villes">Villes</a>
+        <a href="${pageContext.request.contextPath}/contacts/client">Exemple client</a>
+        <a href="${pageContext.request.contextPath}/contacts/exporter">Exporter CSV</a>
+        <a class="btn petit" href="${pageContext.request.contextPath}/contacts/nouveau">+ Nouveau contact</a>
+        <span class="utilisateur">${utilisateur.replace('&','&amp;').replace('<','&lt;').replace('>','&gt;').replace('"','&quot;').replace("'",'&#39;')}</span>
+        <form method="post" action="${pageContext.request.contextPath}/contacts/deconnexion">
+          <button class="btn petit secondaire" type="submit">Déconnexion</button>
+        </form>
+      </nav>
